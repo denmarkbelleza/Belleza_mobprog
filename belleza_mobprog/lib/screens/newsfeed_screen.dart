@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../widgets/newsfeed_card.dart';
+import '../widgets/post_card.dart';
 
 class PostItem {
   const PostItem({
@@ -8,7 +8,7 @@ class PostItem {
     required this.numOfLikes,
     required this.date,
     this.hasImage = false,
-    required this.avatarImagePath,
+    this.avatarImagePath = '',
     this.postImagePath,
   });
 
@@ -39,16 +39,17 @@ class NewsFeedScreen extends StatelessWidget {
       numOfLikes: 200,
       date: 'December 2',
       hasImage: true,
-      avatarImagePath: 'assets/icons/images/Lebronsunshine.jpg',
+      avatarImagePath:
+          'https://flutter.github.io/assets-for-api-docs/assets/widgets/owl-2.jpg',
       postImagePath: 'assets/icons/images/lebron.png',
     ),
     PostItem(
       userName: 'Denmark Belleza',
-      postContent: 'Testing dynamic list rendering on Flutter emulator #3.',
+      postContent: 'Empty avatar fallback test #3.',
       numOfLikes: 45,
       date: 'November 10',
       hasImage: false,
-      avatarImagePath: 'assets/icons/images/denmark.jpg',
+      avatarImagePath: '',
     ),
     PostItem(
       userName: 'Denmark Belleza',
@@ -69,20 +70,21 @@ class NewsFeedScreen extends StatelessWidget {
     ),
     PostItem(
       userName: 'Denmark Belleza',
-      postContent: 'Spotting the subtle differences in our UI build #6.',
+      postContent: 'Network post image test #6.',
       numOfLikes: 512,
       date: 'November 16',
       hasImage: true,
       avatarImagePath: 'assets/icons/images/denmark.jpg',
-      postImagePath: 'assets/icons/images/diff.jpg',
+      postImagePath: 'https://picsum.photos/id/1018/800/400',
     ),
     PostItem(
       userName: 'LeBron James',
-      postContent: 'Quick update with zero image attachment #7.',
+      postContent: 'Empty post image fallback test #7.',
       numOfLikes: 34,
       date: 'November 18',
-      hasImage: false,
+      hasImage: true,
       avatarImagePath: 'assets/icons/images/Lebronsunshine.jpg',
+      postImagePath: '',
     ),
     PostItem(
       userName: 'Denmark Belleza',
@@ -95,7 +97,7 @@ class NewsFeedScreen extends StatelessWidget {
     ),
     PostItem(
       userName: 'LeBron James',
-      postContent: 'Locked in for Lab Activity 2A #9.',
+      postContent: 'Locked in for Lab Activity 3A #9.',
       numOfLikes: 580,
       date: 'November 22',
       hasImage: true,
@@ -119,7 +121,7 @@ class NewsFeedScreen extends StatelessWidget {
       itemCount: _posts.length,
       itemBuilder: (context, index) {
         final post = _posts[index];
-        return NewsFeedCard(
+        return PostCard(
           userName: post.userName,
           postContent: post.postContent,
           numOfLikes: post.numOfLikes,

@@ -1,6 +1,6 @@
-import '../widgets/notification.dart' as notif;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../widgets/custom_info.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
@@ -18,6 +18,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
         'name': 'User ${index + 1}',
         'post': 'Post #${index + 1}',
         'description': 'Notification details for item ${index + 1}',
+        'imageUrl': index % 3 == 0
+            ? 'assets/icons/images/denmark.jpg'
+            : index % 3 == 1
+            ? 'https://picsum.photos/id/1062/200/200'
+            : '',
       },
     );
 
@@ -26,13 +31,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
       width: ScreenUtil().screenWidth,
       child: ListView.separated(
         itemCount: notifications.length,
-        separatorBuilder: (_, __) => const Divider(height: 1),
+        separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, index) {
           final item = notifications[index];
-          return notif.Notification(
+          return CustomInformation(
             name: item['name']!,
             post: item['post']!,
             description: item['description']!,
+            imageUrl: item['imageUrl'],
           );
         },
       ),

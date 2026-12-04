@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import 'custom_font.dart';
 
-class NewsFeedCard extends StatelessWidget {
+class PostCard extends StatelessWidget {
   final String userName;
   final String postContent;
   final String date;
@@ -11,8 +11,9 @@ class NewsFeedCard extends StatelessWidget {
   final bool hasImage;
   final String? avatarImagePath;
   final String? postImagePath;
+  final String fallbackAsset;
 
-  const NewsFeedCard({
+  const PostCard({
     super.key,
     required this.userName,
     required this.postContent,
@@ -21,10 +22,74 @@ class NewsFeedCard extends StatelessWidget {
     this.hasImage = false,
     this.avatarImagePath,
     this.postImagePath,
+    this.fallbackAsset = 'assets/icons/images/denmark.jpg',
   });
+
+  bool _isNetworkUrl(String value) {
+    final lower = value.trim().toLowerCase();
+    return lower.startsWith('http://') || lower.startsWith('https://');
+  }
+
+  ImageProvider? _resolveAvatarProvider() {
+    final path = avatarImagePath?.trim() ?? '';
+    if (path.isEmpty) {
+      return AssetImage(fallbackAsset);
+    }
+    if (_isNetworkUrl(path)) {
+      return NetworkImage(path);
+    }
+    return AssetImage(path);
+  }
+
+  Widget _buildPostImage() {
+    final path = postImagePath?.trim() ?? '';
+    if (path.isEmpty) {
+      return Image.asset(
+        fallbackAsset,
+        width: double.infinity,
+        height: ScreenUtil().setHeight(200),
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => SizedBox(
+          width: double.infinity,
+          height: ScreenUtil().setHeight(200),
+          child: const Placeholder(),
+        ),
+      );
+    }
+
+    if (_isNetworkUrl(path)) {
+      return Image.network(
+        path,
+        width: double.infinity,
+        height: ScreenUtil().setHeight(200),
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => Image.asset(
+          fallbackAsset,
+          width: double.infinity,
+          height: ScreenUtil().setHeight(200),
+          fit: BoxFit.cover,
+        ),
+      );
+    }
+
+    return Image.asset(
+      path,
+      width: double.infinity,
+      height: ScreenUtil().setHeight(200),
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => Image.asset(
+        fallbackAsset,
+        width: double.infinity,
+        height: ScreenUtil().setHeight(200),
+        fit: BoxFit.cover,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final avatarProvider = _resolveAvatarProvider();
+
     return Card(
       margin: EdgeInsets.all(ScreenUtil().setSp(10)),
       child: Padding(
@@ -32,17 +97,17 @@ class NewsFeedCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Enhancement 2: User profile avatar + details
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 CircleAvatar(
                   radius: ScreenUtil().setSp(18),
                   backgroundColor: Colors.grey[300],
-                  backgroundImage: avatarImagePath != null
-                      ? AssetImage(avatarImagePath!)
+                  backgroundImage: avatarProvider,
+                  onBackgroundImageError: avatarProvider != null
+                      ? (_, _) {}
                       : null,
-                  child: avatarImagePath == null
+                  child: avatarProvider == null
                       ? Icon(
                           Icons.person,
                           size: ScreenUtil().setSp(18),
@@ -83,46 +148,14 @@ class NewsFeedCard extends StatelessWidget {
               ],
             ),
             SizedBox(height: ScreenUtil().setHeight(5)),
-
-            // Post content
             CustomFont(
               text: postContent,
               fontSize: ScreenUtil().setSp(12),
               color: Colors.black,
             ),
             SizedBox(height: ScreenUtil().setHeight(5)),
-
-            // Enhancement 1: Dynamic image area (asset image or placeholder when hasImage is true)
-            if (hasImage)
-              postImagePath != null
-                  ? Image.asset(
-                      postImagePath!,
-                      width: double.infinity,
-                      height: ScreenUtil().setHeight(200),
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          width: double.infinity,
-                          height: ScreenUtil().setHeight(200),
-                          color: Colors.grey[300],
-                          alignment: Alignment.center,
-                          child: CustomFont(
-                            text: 'Image not found: $postImagePath',
-                            fontSize: ScreenUtil().setSp(11),
-                            color: Colors.red,
-                          ),
-                        );
-                      },
-                    )
-                  : SizedBox(
-                      width: double.infinity,
-                      height: ScreenUtil().setHeight(200),
-                      child: const Placeholder(),
-                    ),
-
+            if (hasImage) _buildPostImage(),
             SizedBox(height: ScreenUtil().setHeight(5)),
-
-            // Enhancement 3: Widget-based action buttons (number of likes + comment + share)
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -161,8 +194,6 @@ class NewsFeedCard extends StatelessWidget {
                 ),
               ],
             ),
-
-            // Comment input preview
             Row(
               children: [
                 Icon(Icons.person, size: ScreenUtil().setSp(20)),

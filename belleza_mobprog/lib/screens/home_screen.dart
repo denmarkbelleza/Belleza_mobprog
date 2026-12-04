@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import '../screens/newsfeed_screen.dart';
 import '../screens/notification_screen.dart';
+import '../screens/profile_screen.dart';
 import '../widgets/custom_font.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -16,7 +17,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   final PageController _pageController = PageController();
 
-  // Enhancement 4: Custom app name (palitan kung gusto mo ng ibang pangalan)
+  // Enhancement 4: Custom app name
   static const String _appName = 'Hexfire';
 
   // Enhancement 2: Dynamic AppBar title per selected tab
@@ -59,18 +60,10 @@ class _HomeScreenState extends State<HomeScreen> {
             _selectedIndex = page;
           });
         },
-        children: [
-          const NewsFeedScreen(),
-          const NotificationScreen(),
-          // Enhancement 3: Screen para sa 3rd BottomNavigationBarItem
-          Center(
-            child: CustomFont(
-              text: 'Denmark Belleza',
-              fontSize: ScreenUtil().setSp(20),
-              color: FB_PRIMARY,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+        children: const [
+          NewsFeedScreen(),
+          NotificationScreen(),
+          ProfileScreen(),
         ],
       ),
       bottomNavigationBar: BottomNavigationBar(
@@ -84,7 +77,6 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.notifications),
             label: 'Notifications',
           ),
-          // Enhancement 3: Additional BottomNavigationBarItem
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],
         selectedItemColor: FB_PRIMARY,
