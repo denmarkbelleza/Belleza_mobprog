@@ -1,17 +1,317 @@
-### Denmark Jay D. Belleza
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../constants.dart';
+import '../widgets/custom_button.dart';
+import '../widgets/custom_font.dart';
+import '../widgets/custom_info.dart';
+import '../widgets/post_card.dart';
 
-### 2024-1005391
+class ProfileScreen extends StatefulWidget {
+const ProfileScreen({super.key});
 
-### INF241
+@override
+State<ProfileScreen> createState() => \_ProfileScreenState();
+}
 
-Laboratory 0: In this activity, I learned how to install and configure Flutter and create my first mobile application using Visual Studio Code. Initially, I encountered some difficulties when setting up the project, selecting the correct configurations, and launching the emulator. I learned that Flutter requires the proper SDK installation and system dependencies to function correctly. To resolve these problems, I used the built-in tools in VS Code and terminal commands such as flutter doctor to identify configuration issues and flutter pub get to install the required packages. After successfully completing the setup, I modified the default application to display my name, Hallee, on the screen and ran it successfully. Overall, this activity helped me understand the basics of Flutter development and taught me the importance of properly configuring the development environment before starting to code.
+class \_ProfileScreenState extends State<ProfileScreen> {
+static const String \_profileName = 'Denmark Jay D. Belleza';
+static const String \_followersCount = '2.5K';
+static const String \_followingCount = '20';
+static const String \_coverUrl =
+'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQeV-vaMJF0jxYkEOcoLtJsBZysG2ZTxtvmV1O06JI-oLR4276YaxcRcVY&s=10';
+static const String \_avatarAsset = 'assets/icons/images/denmark.jpg';
 
-Lab Activity 1: Discussion In newsfeed_card.dart, image rendering is handled dynamically using the hasImage boolean property alongside optional postImagePath and avatarImagePath parameters. When hasImage is true, the widget checks if a postImagePath is provided to display an asset image (Image.asset), or falls back to a Placeholder widget when no image path is supplied. When hasImage is false, the image area is omitted so text-only posts keep a compact layout. For user avatars, CircleAvatar loads an AssetImage if avatarImagePath is given and defaults to an icon otherwise. I also had a problem about gradle version and thats the part that got me stressed out XD
+bool \_isNetworkImage(String path) {
+final lower = path.trim().toLowerCase();
+return lower.startsWith('http://') || lower.startsWith('https://');
+}
 
-## Lab Activity 2A: List Widgets
+Widget \_buildPhotoTile(String path) {
+final trimmed = path.trim();
+Widget imageWidget;
 
-In this activity, the Flutter social media application Hexfire was enhanced to support dynamic list rendering and multi-tab navigation for a 10-post news feed and for a 20-item notifications screen. Each feed post was configured with dynamic like counts, timestamps, conditional image rendering, and distinct local image assets (`lebron.png`, `flight.jpg`, `diff.jpg`, `Tennis.jpg`, `locked.jpg`, and `Deu.jpg`). Additionally, the user interface was customized with an emerald teal color palette in `constants.dart`, custom Hexfire app branding, a dynamic `AppBar` title that updates per active screen, and a third `Profile` tab in the `BottomNavigationBar` synchronized with `PageView`. I enjoyed making enhancements to this activity. I’ve also noticed that I’m becoming more comfortable with configuring the app, compared to previous activities.
+    if (trimmed.isEmpty) {
+      imageWidget = Image.asset(_avatarAsset, fit: BoxFit.cover);
+    } else if (_isNetworkImage(trimmed)) {
+      imageWidget = Image.network(
+        trimmed,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => Image.asset(_avatarAsset, fit: BoxFit.cover),
+      );
+    } else {
+      imageWidget = Image.asset(
+        trimmed,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => Image.asset(_avatarAsset, fit: BoxFit.cover),
+      );
+    }
 
-## Lab Activity 3: discussion
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(ScreenUtil().setSp(8)),
+      child: imageWidget,
+    );
 
-In Lab Activity 3A, I built `ProfileScreen` and integrated reusable widgets (`CustomButton`, `PostCard`, and `CustomInformation`) across the app while renaming `newsfeed_card` to `post_card` and `notification` to `custom_info`. Reusing widgets across screens meant passing clear parameters like labels, button styles, follower/following counts, and image paths so each widget could fit into `NewsFeedScreen`, `NotificationScreen`, and the `Posts`, `About`, and `Photos` (`GridView.count`) tabs on my profile. Some challenges I ran into were mismatched parentheses/brackets while editing code, handling asset images, network links, and empty strings without breaking the UI, and sizing the `TabBarView` inside a scrollable profile layout. I fixed those by checking brackets carefully, adding fallback handling and `errorBuilder` checks for empty or broken images, and testing everything on the emulator. Honestly, it took a bit of trial and error to get all the pieces lined up, but seeing the profile tabs and reusable widgets work together felt really rewarding XD.
+}
+
+@override
+Widget build(BuildContext context) {
+return DefaultTabController(
+length: 3,
+child: Container(
+color: Colors.white,
+child: SingleChildScrollView(
+child: Column(
+crossAxisAlignment: CrossAxisAlignment.start,
+children: [
+Stack(
+clipBehavior: Clip.none,
+children: [
+Container(
+height: ScreenUtil().setHeight(200),
+width: double.infinity,
+decoration: const BoxDecoration(
+color: Colors.grey,
+image: DecorationImage(
+image: NetworkImage(\_coverUrl),
+fit: BoxFit.cover,
+),
+),
+),
+Positioned(
+bottom: -ScreenUtil().setHeight(50),
+left: ScreenUtil().setWidth(20),
+child: Stack(
+alignment: Alignment.center,
+children: [
+CircleAvatar(
+radius: ScreenUtil().setSp(50),
+backgroundColor: Colors.grey[300],
+backgroundImage: const AssetImage(\_avatarAsset),
+),
+Positioned(
+bottom: 0,
+right: 0,
+child: CircleAvatar(
+radius: ScreenUtil().setSp(15),
+backgroundColor: Colors.grey[300],
+child: Icon(
+Icons.camera_alt,
+size: ScreenUtil().setSp(16),
+color: Colors.black,
+),
+),
+),
+],
+),
+),
+],
+),
+SizedBox(height: ScreenUtil().setHeight(58)),
+Padding(
+padding: EdgeInsets.symmetric(
+horizontal: ScreenUtil().setWidth(20),
+),
+child: Column(
+crossAxisAlignment: CrossAxisAlignment.start,
+children: [
+CustomFont(
+text: \_profileName,
+fontWeight: FontWeight.bold,
+fontSize: ScreenUtil().setSp(20),
+color: Colors.black,
+),
+SizedBox(height: ScreenUtil().setHeight(6)),
+Row(
+children: [
+CustomFont(
+text: _followersCount,
+fontSize: ScreenUtil().setSp(15),
+color: Colors.black,
+fontWeight: FontWeight.bold,
+),
+SizedBox(width: ScreenUtil().setWidth(6)),
+CustomFont(
+text: 'followers',
+fontSize: ScreenUtil().setSp(15),
+color: Colors.grey,
+fontWeight: FontWeight.w400,
+),
+SizedBox(width: ScreenUtil().setWidth(8)),
+Icon(
+Icons.circle,
+size: ScreenUtil().setSp(5),
+color: Colors.grey,
+),
+SizedBox(width: ScreenUtil().setWidth(8)),
+CustomFont(
+text: _followingCount,
+fontSize: ScreenUtil().setSp(15),
+color: Colors.black,
+fontWeight: FontWeight.bold,
+),
+SizedBox(width: ScreenUtil().setWidth(6)),
+CustomFont(
+text: 'following',
+fontSize: ScreenUtil().setSp(15),
+color: Colors.grey,
+fontWeight: FontWeight.w400,
+),
+],
+),
+SizedBox(height: ScreenUtil().setHeight(12)),
+Row(
+children: [
+CustomButton(
+buttonName: 'Follow',
+fontColor: FB_DARK_PRIMARY,
+onPressed: () {
+debugPrint('Followed $_profileName');
+},
+),
+SizedBox(width: ScreenUtil().setWidth(10)),
+CustomButton(
+buttonName: 'Message',
+buttonType: 'outlined',
+fontColor: Colors.black,
+outlineColor: FB_DARK_PRIMARY,
+onPressed: () {
+debugPrint('Message $_profileName');
+},
+),
+],
+),
+],
+),
+),
+SizedBox(height: ScreenUtil().setHeight(12)),
+TabBar(
+indicatorColor: FB_DARK_PRIMARY,
+tabs: [
+Tab(
+child: CustomFont(
+text: 'Posts',
+fontSize: ScreenUtil().setSp(15),
+color: Colors.black,
+),
+),
+Tab(
+child: CustomFont(
+text: 'About',
+fontSize: ScreenUtil().setSp(15),
+color: Colors.black,
+),
+),
+Tab(
+child: CustomFont(
+text: 'Photos',
+fontSize: ScreenUtil().setSp(15),
+color: Colors.black,
+),
+),
+],
+),
+SizedBox(
+height: ScreenUtil().setHeight(1050),
+child: TabBarView(children: [_posts(), _about(), _photos()]),
+),
+],
+),
+),
+),
+);
+}
+
+Widget \_posts() {
+return Column(
+children: const [
+PostCard(
+userName: _profileName,
+postContent:
+'Hitting the court and testing our profile tab in Lab 3A!',
+numOfLikes: 145,
+date: 'December 4',
+hasImage: true,
+avatarImagePath: _avatarAsset,
+postImagePath: 'assets/icons/images/Tennis.jpg',
+),
+PostCard(
+userName: _profileName,
+postContent: 'Testing empty fallback image on a profile post.',
+numOfLikes: 68,
+date: 'December 2',
+hasImage: true,
+avatarImagePath: '',
+postImagePath: '',
+),
+PostCard(
+userName: _profileName,
+postContent: 'Quick update before heading out.',
+numOfLikes: 42,
+date: 'November 29',
+hasImage: false,
+avatarImagePath: _avatarAsset,
+),
+],
+);
+}
+
+Widget \_about() {
+return Padding(
+padding: EdgeInsets.all(ScreenUtil().setWidth(12)),
+child: Column(
+children: [
+const CustomInformation(
+name: 'School',
+post: 'National University (INF241)',
+description: 'Student ID: 2024-1005391',
+date: 'December 2026',
+numOfLikes: 10,
+imageUrl: 'assets/icons/images/Deu.jpg',
+),
+const CustomInformation(
+name: 'Hobbies',
+post: 'Playing Tennis',
+description: 'Court sessions, staying active, and hanging out',
+date: 'December 2026',
+numOfLikes: 25,
+imageUrl: 'assets/icons/images/Tennis.jpg',
+),
+CustomInformation(
+name: 'Profile Info',
+post: 'Manila, Philippines',
+description: 'Building Flutter apps and learning layouts',
+date: 'December 2026',
+numOfLikes: 15,
+icon: Icon(
+Icons.sports_tennis,
+color: FB_PRIMARY,
+size: ScreenUtil().setSp(30),
+),
+),
+],
+),
+);
+}
+
+Widget \_photos() {
+final photos = [
+'assets/icons/images/Tennis.jpg',
+'assets/icons/images/denmark.jpg',
+'assets/icons/images/flight.jpg',
+'assets/icons/images/locked.jpg',
+'https://picsum.photos/id/237/400/400',
+'',
+];
+
+    return GridView.count(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.all(ScreenUtil().setWidth(16)),
+      crossAxisSpacing: ScreenUtil().setWidth(10),
+      mainAxisSpacing: ScreenUtil().setHeight(10),
+      crossAxisCount: 2,
+      children: photos.map(_buildPhotoTile).toList(),
+    );
+
+}
+}

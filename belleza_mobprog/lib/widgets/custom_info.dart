@@ -1,75 +1,88 @@
+import 'package:belleza_mobprog/screens/detail_screen.dart';
+import 'package:belleza_mobprog/widgets/custom_font.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'custom_font.dart';
 
 class CustomInformation extends StatelessWidget {
+  final String name;
+  final String post; // Post Title
+  final String description; // Post Content
+  final Icon icon;
+  final String profileImageUrl;
+  final String date;
+  final int numOfLikes;
+  final String imageUrl;
+  final bool atProfile;
+
   const CustomInformation({
     super.key,
     required this.name,
     required this.post,
     required this.description,
-    this.imageUrl,
-    this.icon,
-    this.fallbackAsset = 'assets/icons/images/denmark.jpg',
+    this.icon = const Icon(Icons.person),
+    this.profileImageUrl = '',
+    this.atProfile = false,
+    required this.date,
+    this.imageUrl = '',
+    required this.numOfLikes,
   });
-
-  final String name;
-  final String post;
-  final String description;
-  final String? imageUrl;
-  final Widget? icon;
-  final String fallbackAsset;
 
   bool _isNetworkUrl(String value) {
     final lower = value.trim().toLowerCase();
     return lower.startsWith('http://') || lower.startsWith('https://');
   }
 
-  Widget _buildLeadingVisual() {
-    if (icon != null) {
-      return SizedBox(
-        width: ScreenUtil().setSp(50),
-        height: ScreenUtil().setSp(50),
-        child: Center(child: icon),
-      );
-    }
+  String _resolveAvatarPath() {
+    final p = profileImageUrl.trim();
+    if (p.isNotEmpty) return p;
+    return imageUrl.trim();
+  }
 
-    final path = imageUrl?.trim() ?? '';
-    if (path.isEmpty) {
-      return CircleAvatar(
-        radius: ScreenUtil().setSp(25),
-        backgroundColor: Colors.grey[200],
-        backgroundImage: AssetImage(fallbackAsset),
-      );
-    }
-
-    if (_isNetworkUrl(path)) {
-      return CircleAvatar(
-        radius: ScreenUtil().setSp(25),
-        backgroundColor: Colors.grey[200],
-        backgroundImage: NetworkImage(path),
-        onBackgroundImageError: (_, _) {},
-      );
-    }
-
-    return CircleAvatar(
-      radius: ScreenUtil().setSp(25),
-      backgroundColor: Colors.grey[200],
-      backgroundImage: AssetImage(path),
-      onBackgroundImageError: (_, _) {},
-    );
+  ImageProvider? _resolveAvatarProvider() {
+    final path = _resolveAvatarPath();
+    if (path.isEmpty) return null;
+    if (_isNetworkUrl(path)) return NetworkImage(path);
+    return AssetImage(path);
   }
 
   @override
   Widget build(BuildContext context) {
+    final avatarProvider = _resolveAvatarProvider();
+
     return Container(
       padding: EdgeInsets.all(ScreenUtil().setSp(15)),
-      child: Row(
-        children: [
-          _buildLeadingVisual(),
-          SizedBox(width: ScreenUtil().setWidth(10)),
-          Expanded(
-            child: Column(
+      child: InkWell(
+        onTap: () {
+          if (atProfile) {
+            // ignore: avoid_print
+            print('');
+          } else {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => DetailScreen(
+                  userName: name,
+                  postContent: description,
+                  date: date,
+                  numOfLikes: numOfLikes,
+                  imageUrl: imageUrl,
+                  profileImageUrl: _resolveAvatarPath(),
+                ),
+              ),
+            );
+          }
+        },
+        child: Row(
+          children: [
+            avatarProvider == null
+                ? icon
+                : CircleAvatar(
+                    radius: ScreenUtil().setSp(15),
+                    backgroundImage: avatarProvider,
+                    onBackgroundImageError: (_, _) {},
+                  ),
+            SizedBox(width: ScreenUtil().setWidth(10)),
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CustomFont(
@@ -89,11 +102,18 @@ class CustomInformation extends StatelessWidget {
                   color: Colors.black,
                   fontStyle: FontStyle.italic,
                 ),
+                SizedBox(height: ScreenUtil().setHeight(5)),
+                CustomFont(
+                  text: date,
+                  fontSize: ScreenUtil().setSp(12),
+                  color: Colors.grey.shade400,
+                ),
               ],
             ),
-          ),
-          const Icon(Icons.more_horiz),
-        ],
+            const Spacer(),
+            const Icon(Icons.more_horiz),
+          ],
+        ),
       ),
     );
   }

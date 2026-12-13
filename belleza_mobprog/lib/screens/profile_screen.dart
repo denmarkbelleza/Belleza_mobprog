@@ -258,28 +258,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Padding(
       padding: EdgeInsets.all(ScreenUtil().setWidth(12)),
       child: Column(
-        children: [
-          const CustomInformation(
+        children: const [
+          CustomInformation(
             name: 'School',
             post: 'National University (INF241)',
             description: 'Student ID: 2024-1005391',
-            imageUrl: 'assets/icons/images/Deu.jpg',
+            date: 'December 2026',
+            numOfLikes: 10,
+            imageUrl: 'assets/icons/images/NU.png',
           ),
-          const CustomInformation(
+          CustomInformation(
             name: 'Hobbies',
             post: 'Playing Tennis',
             description: 'Court sessions, staying active, and hanging out',
+            date: 'December 2026',
+            numOfLikes: 25,
             imageUrl: 'assets/icons/images/Tennis.jpg',
-          ),
-          CustomInformation(
-            name: 'Profile Info',
-            post: 'Manila, Philippines',
-            description: 'Building Flutter apps and learning layouts',
-            icon: Icon(
-              Icons.sports_tennis,
-              color: FB_PRIMARY,
-              size: ScreenUtil().setSp(30),
-            ),
           ),
         ],
       ),

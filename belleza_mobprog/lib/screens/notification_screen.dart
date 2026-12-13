@@ -18,6 +18,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
         'name': 'User ${index + 1}',
         'post': 'Post #${index + 1}',
         'description': 'Notification details for item ${index + 1}',
+        'date': 'December ${index + 1}, 2026',
+        'numOfLikes': (index + 1) * 10,
         'imageUrl': index % 3 == 0
             ? 'assets/icons/images/denmark.jpg'
             : index % 3 == 1
@@ -35,10 +37,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
         itemBuilder: (context, index) {
           final item = notifications[index];
           return CustomInformation(
-            name: item['name']!,
-            post: item['post']!,
-            description: item['description']!,
-            imageUrl: item['imageUrl'],
+            name: item['name'] as String,
+            post: item['post'] as String,
+            description: item['description'] as String,
+            date: item['date'] as String,
+            numOfLikes: item['numOfLikes'] as int,
+            imageUrl: item['imageUrl'] as String,
           );
         },
       ),

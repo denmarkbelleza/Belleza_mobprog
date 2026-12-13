@@ -30,8 +30,9 @@ class NewsFeedScreen extends StatelessWidget {
       postContent: 'Wassup babycakes',
       numOfLikes: 100,
       date: 'October 11',
-      hasImage: false,
+      hasImage: true,
       avatarImagePath: 'assets/icons/images/denmark.jpg',
+      postImagePath: 'assets/icons/images/Together.jpg',
     ),
     PostItem(
       userName: 'LeBron James',
@@ -39,13 +40,12 @@ class NewsFeedScreen extends StatelessWidget {
       numOfLikes: 200,
       date: 'December 2',
       hasImage: true,
-      avatarImagePath:
-          'https://flutter.github.io/assets-for-api-docs/assets/widgets/owl-2.jpg',
+      avatarImagePath: 'assets/icons/images/Lebronsunshine.jpg',
       postImagePath: 'assets/icons/images/lebron.png',
     ),
     PostItem(
       userName: 'Denmark Belleza',
-      postContent: 'Empty avatar fallback test #3.',
+      postContent: 'Gusto ko na mag XMAS break please.',
       numOfLikes: 45,
       date: 'November 10',
       hasImage: false,
